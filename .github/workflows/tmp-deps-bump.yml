@@ -1,6 +1,6 @@
 # TEMPORARY — removed before the PR. Regenerates go.sum for the security bumps
 # (the authoring environment cannot reach proxy.golang.org) and reports on the
-# seaweedfs 4.53 image under forge's image policy.
+# seaweedfs 4.53 image under forge's image policy. (rerun: exceptions)
 name: tmp-deps-bump
 on:
   push:
@@ -46,6 +46,6 @@ jobs:
       - name: Trivy (forge's image policy)
         run: |
           docker run --rm -v "$PWD/deploy/third-party-images.trivyignore.yaml:/ignore.yaml:ro" \
-            aquasec/trivy:0.75.0 image --exit-code 1 \
+            aquasec/trivy:0.75.0 image --exit-code 1 --show-suppressed \
             --severity HIGH,CRITICAL --ignore-unfixed --ignorefile /ignore.yaml \
             "docker.io/chrislusf/seaweedfs@sha256:ccad23e18639c8b98cee17e7100b95830a06077b56d8e5b006d6dcf8ec5e94a0"
