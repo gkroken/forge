@@ -163,27 +163,40 @@ vulnerabilities:
       postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
       and exec postgres; it serves no network and parses no untrusted input.
     expired_at: 2027-01-08
-  - id: CVE-2026-78667
+  # seaweedfs 4.53 (newest release as of 2026-12-05). Alpine packages have no
+  # file path, so these are scoped by purl to the exact package version.
+  - id: CVE-2026-140044
+    purls:
+      - pkg:apk/alpine/busybox@1.37.0-r31
+      - pkg:apk/alpine/busybox-binsh@1.37.0-r31
+      - pkg:apk/alpine/ssl_client@1.37.0-r31
+    statement: >-
+      seaweedfs image: the flaw is in busybox's httpd applet, which nothing
+      starts — the chart runs only `weed server -s3` and exposes only 8333.
+    expired_at: 2027-03-05
+  - id: CVE-2026-107494
+    purls:
+      - pkg:apk/alpine/libcrypto3@3.5.9-r0
+      - pkg:apk/alpine/libssl3@3.5.9-r0
+    statement: >-
+      seaweedfs image: OpenSSL QUIC flaw. weed is a pure-Go binary (crypto/tls,
+      no libssl) and nothing in the pod opens a QUIC listener.
+    expired_at: 2027-03-05
+  - id: CVE-2026-124709
+    purls:
+      - pkg:apk/alpine/libcrypto3@3.5.9-r0
+      - pkg:apk/alpine/libssl3@3.5.9-r0
+    statement: >-
+      seaweedfs image: OpenSSL QUIC flaw. weed is a pure-Go binary (crypto/tls,
+      no libssl) and nothing in the pod opens a QUIC listener.
+    expired_at: 2027-03-05
+  - id: CVE-2026-78661
     paths: [usr/bin/weed]
     statement: >-
-      seaweedfs 4.48: REACHABLE (the S3 gateway is a Go net/http server).
-      Accepted until upstream ships a release on Go 1.26.9 / x/net 0.60.0;
-      mitigated by the S3 Service being cluster-internal (a ClusterIP Service, not exposed outside the cluster).
-    expired_at: 2026-11-09
-  - id: CVE-2026-78669
-    paths: [usr/bin/weed]
-    statement: >-
-      seaweedfs 4.48: REACHABLE (the S3 gateway is a Go net/http server).
-      Accepted until upstream ships a release on Go 1.26.9 / x/net 0.60.0;
-      mitigated by the S3 Service being cluster-internal (a ClusterIP Service, not exposed outside the cluster).
-    expired_at: 2026-11-09
-  - id: CVE-2026-97031
-    paths: [usr/bin/weed]
-    statement: >-
-      seaweedfs 4.48: REACHABLE (the S3 gateway is a Go net/http server).
-      Accepted until upstream ships a release on Go 1.26.9 / x/net 0.60.0;
-      mitigated by the S3 Service being cluster-internal (a ClusterIP Service, not exposed outside the cluster).
-    expired_at: 2026-11-09
+      seaweedfs 4.53: x/net/html 0.61.0. Not shown unreachable from the S3
+      gateway, so accepted risk until upstream ships x/net >= 0.62.0;
+      mitigated by the S3 Service being cluster-internal (ClusterIP only).
+    expired_at: 2027-01-04
 secrets:
   - id: private-key
     paths: [/etc/ssl/private/ssl-cert-snakeoil.key]  # secrets: absolute path
