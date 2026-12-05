@@ -163,27 +163,6 @@ vulnerabilities:
       postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
       and exec postgres; it serves no network and parses no untrusted input.
     expired_at: 2027-01-08
-  - id: CVE-2026-78667
-    paths: [usr/bin/weed]
-    statement: >-
-      seaweedfs 4.48: REACHABLE (the S3 gateway is a Go net/http server).
-      Accepted until upstream ships a release on Go 1.26.9 / x/net 0.60.0;
-      mitigated by the S3 Service being cluster-internal (a ClusterIP Service, not exposed outside the cluster).
-    expired_at: 2026-11-09
-  - id: CVE-2026-78669
-    paths: [usr/bin/weed]
-    statement: >-
-      seaweedfs 4.48: REACHABLE (the S3 gateway is a Go net/http server).
-      Accepted until upstream ships a release on Go 1.26.9 / x/net 0.60.0;
-      mitigated by the S3 Service being cluster-internal (a ClusterIP Service, not exposed outside the cluster).
-    expired_at: 2026-11-09
-  - id: CVE-2026-97031
-    paths: [usr/bin/weed]
-    statement: >-
-      seaweedfs 4.48: REACHABLE (the S3 gateway is a Go net/http server).
-      Accepted until upstream ships a release on Go 1.26.9 / x/net 0.60.0;
-      mitigated by the S3 Service being cluster-internal (a ClusterIP Service, not exposed outside the cluster).
-    expired_at: 2026-11-09
 secrets:
   - id: private-key
     paths: [/etc/ssl/private/ssl-cert-snakeoil.key]  # secrets: absolute path
