@@ -197,6 +197,41 @@ vulnerabilities:
       gateway, so accepted risk until upstream ships x/net >= 0.62.0;
       mitigated by the S3 Service being cluster-internal (ClusterIP only).
     expired_at: 2027-01-04
+  # postgres 18.7 (Debian 13.8); Debian has fixes the image has not been rebuilt with yet.
+  - id: CVE-2026-111943
+    paths: [usr/local/bin/gosu]
+    statement: >-
+      postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
+      and exec postgres; it serves no network and parses no untrusted input.
+    expired_at: 2027-01-08
+  - id: CVE-2026-107494
+    purls:
+      - pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1
+      - pkg:deb/debian/openssl@3.5.9-1~deb13u1
+      - pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1
+    statement: >-
+      postgres image: OpenSSL QUIC flaw. Postgres speaks TLS over TCP only and
+      never uses OpenSSL's QUIC stack; forge-stack also runs it with ssl=off.
+    expired_at: 2027-03-06
+  - id: CVE-2026-124709
+    purls:
+      - pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1
+      - pkg:deb/debian/openssl@3.5.9-1~deb13u1
+      - pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1
+    statement: >-
+      postgres image: OpenSSL QUIC flaw. Postgres speaks TLS over TCP only and
+      never uses OpenSSL's QUIC stack; forge-stack also runs it with ssl=off.
+    expired_at: 2027-03-06
+  - id: CVE-2026-124851
+    purls:
+      - pkg:deb/debian/libzstd1@1.5.7+dfsg-1
+      - pkg:deb/debian/zstd@1.5.7+dfsg-1
+    statement: >-
+      postgres image: zstd uninitialized-buffer disclosure. Not shown unreachable
+      (postgres links libzstd for wal_compression and base backups), so accepted
+      risk until the image is rebuilt on 1.5.7+dfsg-1+deb13u1; the postgres
+      Service is cluster-internal (ClusterIP only).
+    expired_at: 2027-01-05
 secrets:
   - id: private-key
     paths: [/etc/ssl/private/ssl-cert-snakeoil.key]  # secrets: absolute path
