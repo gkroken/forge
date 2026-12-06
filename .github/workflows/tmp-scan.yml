@@ -1,4 +1,5 @@
-# TEMPORARY — removed before the PR. Scans postgres:18.7 under forge's image policy.
+# TEMPORARY — removed before the PR. Runs ci.yml's exact upstream-image scan
+# (all pinned images) without the mirror/publish steps.
 name: tmp-scan
 on:
   push:
@@ -11,14 +12,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - name: Digest
-        run: docker buildx imagetools inspect postgres:18.7 --format '{{json .Manifest}}' | jq -r '.digest'
-      - name: Trivy
+      - name: Scan upstream images (forge's image policy) — copy of ci.yml
         run: |
-          D=$(docker buildx imagetools inspect postgres:18.7 --format '{{json .Manifest}}' | jq -r '.digest')
-          docker run --rm -v "$PWD/deploy/third-party-images.trivyignore.yaml:/ignore.yaml:ro" \
-            aquasec/trivy:0.75.0 image --quiet --format json \
-            --severity HIGH,CRITICAL --ignore-unfixed --ignorefile /ignore.yaml \
-            "docker.io/library/postgres@$D" > r.json
-          jq -r '.Results[] | .Target as $t | (.Vulnerabilities // [])[] | "FINDING \($t) | \(.PkgName) \(.InstalledVersion) -> \(.FixedVersion) | \(.VulnerabilityID) | \(.Title)"' r.json
-          echo "COUNT $(jq '[.Results[].Vulnerabilities // [] | length] | add' r.json)"
+          grep -vE '^\s*(#|$)' deploy/third-party-images.txt | while read -r path tag digest; do
+            echo "::group::trivy $path:$tag"
+            docker run --rm -v "$PWD/deploy/third-party-images.trivyignore.yaml:/ignore.yaml:ro" \
+              aquasec/trivy:0.75.0 image --quiet --exit-code 1 \
+              --severity HIGH,CRITICAL --ignore-unfixed --ignorefile /ignore.yaml \
+              "docker.io/$path@$digest"
+            echo "::endgroup::"
+            echo "PASSED $path:$tag"
+          done
