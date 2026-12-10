@@ -84,7 +84,9 @@ jobs:
       fail-fast: false
       matrix:
         go: ['stable', 'oldstable']
-        os: ['ubuntu-latest', 'macos-latest']
+        # macos-15-intel, not macos-latest: the arm64 pool behind macos-latest is
+        # capacity-constrained and jobs went unacquired for 15 min, then cancelled.
+        os: ['ubuntu-latest', 'macos-15-intel']
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-go@v6
@@ -616,7 +618,9 @@ jobs:
   conformance-binary-macos:
     name: CRAN binary conformance (macOS)
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-    runs-on: macos-latest
+    # Intel for the same capacity reason as the unit tests; R then asks for the
+    # big-sur-x86_64 binary path, which forge serves through the same code as arm64.
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-go@v6
