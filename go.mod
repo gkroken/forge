@@ -1,6 +1,6 @@
 module forge
 
-go 1.26.11
+go 1.26.12
 
 require (
 	github.com/coreos/go-oidc/v3 v3.18.0
