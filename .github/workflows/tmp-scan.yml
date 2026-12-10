@@ -1,0 +1,22 @@
+# TEMPORARY — removed before the PR. ci.yml's exact upstream-image scan over every pin.
+name: tmp-scan
+on:
+  push:
+    branches: [fix/postgres-glibc]
+    paths: [.github/workflows/tmp-scan.yml]
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Scan upstream images — copy of ci.yml
+        run: |
+          grep -vE '^\s*(#|$)' deploy/third-party-images.txt | while read -r path tag digest; do
+            docker run --rm -v "$PWD/deploy/third-party-images.trivyignore.yaml:/ignore.yaml:ro" \
+              aquasec/trivy:0.75.0 image --quiet --exit-code 1 \
+              --severity HIGH,CRITICAL --ignore-unfixed --ignorefile /ignore.yaml \
+              "docker.io/$path@$digest"
+            echo "PASSED $path:$tag"
+          done
