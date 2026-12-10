@@ -232,6 +232,18 @@ vulnerabilities:
       risk until the image is rebuilt on 1.5.7+dfsg-1+deb13u1; the postgres
       Service is cluster-internal (ClusterIP only).
     expired_at: 2027-01-05
+  - id: CVE-2026-136270
+    purls:
+      - pkg:deb/debian/libc-bin@2.41-12+deb13u5
+      - pkg:deb/debian/libc-l10n@2.41-12+deb13u5
+      - pkg:deb/debian/libc6@2.41-12+deb13u5
+      - pkg:deb/debian/locales@2.41-12+deb13u5
+    statement: >-
+      postgres image: glibc OUTPUT_CHARSET local privilege escalation via setuid
+      programs (fixed in 2.41-12+deb13u6, image not yet rebuilt). Needs code
+      execution in the container, which a postgres superuser has, so accepted
+      risk rather than unreachable; mitigated by the Service being ClusterIP only.
+    expired_at: 2027-01-09
 secrets:
   - id: private-key
     paths: [/etc/ssl/private/ssl-cert-snakeoil.key]  # secrets: absolute path
