@@ -1,4 +1,4 @@
-# TEMPORARY — removed before the PR. Current postgres 18.x digests + their findings.
+# TEMPORARY — removed before the PR. ci.yml's exact upstream-image scan over every pin.
 name: tmp-scan
 on:
   push:
@@ -11,21 +11,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - name: Digests and findings
+      - name: Scan upstream images — copy of ci.yml (rerun 3)
         run: |
-          echo "PINNED $(grep library/postgres deploy/third-party-images.txt)"
-          for t in 18.7 18.8 18; do
-            D=$(docker buildx imagetools inspect postgres:$t --format '{{json .Manifest}}' 2>/dev/null | jq -r .digest || true)
-            echo "DIGEST $t ${D:-none}"
+          grep -vE '^\s*(#|$)' deploy/third-party-images.txt | while read -r path tag digest; do
+            docker run --rm -v "$PWD/deploy/third-party-images.trivyignore.yaml:/ignore.yaml:ro" \
+              aquasec/trivy:0.75.0 image --quiet --exit-code 1 \
+              --severity HIGH,CRITICAL --ignore-unfixed --ignorefile /ignore.yaml \
+              "docker.io/$path@$digest"
+            echo "PASSED $path:$tag"
           done
-          D=$(docker buildx imagetools inspect postgres:18 --format '{{json .Manifest}}' | jq -r .digest)
-          docker run --rm postgres@$D postgres --version | sed 's/^/VERSION /'
-          docker run --rm -v "$PWD/deploy/third-party-images.trivyignore.yaml:/ignore.yaml:ro" \
-            aquasec/trivy:0.75.0 image --quiet --format json --show-suppressed --list-all-pkgs \
-            --severity HIGH,CRITICAL --ignore-unfixed --ignorefile /ignore.yaml \
-            "docker.io/library/postgres@$D" > r.json
-          jq -r '.Metadata.OS | "OS \(.Family) \(.Name)"' r.json
-          jq -r '.Results[] | .Target as $t | (.Vulnerabilities // [])[] | "FINDING \($t) | \(.PkgName) \(.InstalledVersion) -> \(.FixedVersion) | \(.VulnerabilityID) | \(.Title)"' r.json
-          jq -r '.Results[] | (.Packages // [])[] | select(.Name=="libc6" or .Name=="libc-bin" or .Name=="locales" or .Name=="libc-l10n" or .Name=="libzstd1" or .Name=="zstd" or .Name=="libssl3t64" or .Name=="openssl" or .Name=="openssl-provider-legacy" or .Name=="login.defs" or .Name=="passwd") | "PKG \(.Identifier.PURL)"' r.json | sort -u
-          jq -r '.Results[] | (.ExperimentalModifiedFindings // [])[] | "SUPPRESSED \(.Finding.VulnerabilityID) \(.Finding.PkgName) \(.Finding.InstalledVersion)"' r.json
-          echo "COUNT $(jq '[.Results[].Vulnerabilities // [] | length] | add' r.json)"
