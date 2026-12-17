@@ -630,6 +630,10 @@ jobs:
       - uses: r-lib/actions/setup-r@v2
         with:
           r-version: '4.4'
+          # The test only installs binaries; it needs none of qpdf/checkbashisms/
+          # ghostscript. On Intel Macs brew must build them from source, which
+          # failed 2026-12-11..13 under an older setup-r@v2 that still tried.
+          install-macos-utils: false
       - name: CRAN macOS binary install conformance
         run: go test -tags conformance -timeout 300s -v -run TestCRAN_Binary_macOS ./internal/conformance/...
 
