@@ -1,4 +1,4 @@
-# TEMPORARY — removed before the PR. ci.yml's exact upstream-image scan over every pin.
+# TEMPORARY — removed before the PR. Current postgres 18.x digests + their findings.
 name: tmp-scan
 on:
   push:
@@ -11,12 +11,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - name: Scan upstream images — copy of ci.yml
+      - name: Digests and findings
         run: |
-          grep -vE '^\s*(#|$)' deploy/third-party-images.txt | while read -r path tag digest; do
-            docker run --rm -v "$PWD/deploy/third-party-images.trivyignore.yaml:/ignore.yaml:ro" \
-              aquasec/trivy:0.75.0 image --quiet --exit-code 1 \
-              --severity HIGH,CRITICAL --ignore-unfixed --ignorefile /ignore.yaml \
-              "docker.io/$path@$digest"
-            echo "PASSED $path:$tag"
+          echo "PINNED $(grep library/postgres deploy/third-party-images.txt)"
+          for t in 18.7 18.8 18; do
+            D=$(docker buildx imagetools inspect postgres:$t --format '{{json .Manifest}}' 2>/dev/null | jq -r .digest || true)
+            echo "DIGEST $t ${D:-none}"
           done
+          D=$(docker buildx imagetools inspect postgres:18 --format '{{json .Manifest}}' | jq -r .digest)
+          docker run --rm postgres@$D postgres --version | sed 's/^/VERSION /'
+          docker run --rm -v "$PWD/deploy/third-party-images.trivyignore.yaml:/ignore.yaml:ro" \
+            aquasec/trivy:0.75.0 image --quiet --format json \
+            --severity HIGH,CRITICAL --ignore-unfixed --ignorefile /ignore.yaml \
+            "docker.io/library/postgres@$D" > r.json
+          jq -r '.Metadata.OS | "OS \(.Family) \(.Name)"' r.json
+          jq -r '.Results[] | .Target as $t | (.Vulnerabilities // [])[] | "FINDING \($t) | \(.PkgName) \(.InstalledVersion) -> \(.FixedVersion) | \(.VulnerabilityID) | \(.Title)"' r.json
+          jq -r '.Results[] | (.Packages // [])[] | select(.Name=="libc6" or .Name=="libzstd1" or .Name=="libssl3t64" or .Name=="login.defs" or .Name=="passwd" or .Name=="stdlib") | "PKG \(.Name) \(.Version)"' r.json | sort -u
+          echo "COUNT $(jq '[.Results[].Vulnerabilities // [] | length] | add' r.json)"
