@@ -1,4 +1,4 @@
-# TEMPORARY — removed before the PR. Scans seaweedfs:4.58 under forge's image policy.
+# TEMPORARY — removed before the PR. ci.yml's exact upstream-image scan over every pin.
 name: tmp-scan
 on:
   push:
@@ -11,16 +11,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - name: Scan seaweedfs 4.58
+      - name: Scan upstream images — copy of ci.yml
         run: |
-          D=$(docker buildx imagetools inspect chrislusf/seaweedfs:4.58 --format '{{json .Manifest}}' | jq -r .digest)
-          echo "DIGEST $D"
-          docker run --rm -v "$PWD/deploy/third-party-images.trivyignore.yaml:/ignore.yaml:ro" \
-            aquasec/trivy:0.75.0 image --quiet --format json --show-suppressed \
-            --severity HIGH,CRITICAL --ignore-unfixed --ignorefile /ignore.yaml \
-            "docker.io/chrislusf/seaweedfs@$D" > r.json
-          jq -r '.Metadata.OS | "OS \(.Family) \(.Name)"' r.json
-          jq -r '.Results[] | .Target as $t | (.Vulnerabilities // [])[] | "FINDING \($t) | \(.PkgName) \(.InstalledVersion) -> \(.FixedVersion) | \(.VulnerabilityID) | \(.Title)"' r.json
-          jq -r '.Results[] | (.ExperimentalModifiedFindings // [])[] | "SUPPRESSED \(.Finding.VulnerabilityID) \(.Finding.PkgName)"' r.json
-          jq -r '.Results[] | select(.Class=="lang-pkgs") | (.Packages // [])[] | select(.Name=="stdlib" or .Name=="golang.org/x/net") | "VERSION \(.Name) \(.Version)"' r.json | sort -u
-          echo "COUNT $(jq '[.Results[].Vulnerabilities // [] | length] | add' r.json)"
+          grep -vE '^\s*(#|$)' deploy/third-party-images.txt | while read -r path tag digest; do
+            docker run --rm -v "$PWD/deploy/third-party-images.trivyignore.yaml:/ignore.yaml:ro" \
+              aquasec/trivy:0.75.0 image --quiet --exit-code 1 \
+              --severity HIGH,CRITICAL --ignore-unfixed --ignorefile /ignore.yaml \
+              "docker.io/$path@$digest"
+            echo "PASSED $path:$tag"
+          done
