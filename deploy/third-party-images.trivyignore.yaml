@@ -13,186 +13,189 @@
 # Remove entries when the image is bumped past them; a stale entry is harmless
 # but hides nothing, so keep the file short.
 vulnerabilities:
+  # gosu entries re-justified 2026-12-18 against docker-library/postgres
+  # 18/trixie docker-entrypoint.sh: gosu runs only as root, once, to re-exec the
+  # entrypoint as the postgres user. No newer gosu exists (still Go 1.24.6).
   - id: CVE-2025-68121
     paths: [usr/local/bin/gosu]
     statement: >-
       postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
       and exec postgres; it serves no network and parses no untrusted input.
-    expired_at: 2027-01-08
+    expired_at: 2027-03-18
   - id: CVE-2025-61726
     paths: [usr/local/bin/gosu]
     statement: >-
       postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
       and exec postgres; it serves no network and parses no untrusted input.
-    expired_at: 2027-01-08
+    expired_at: 2027-03-18
   - id: CVE-2025-61729
     paths: [usr/local/bin/gosu]
     statement: >-
       postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
       and exec postgres; it serves no network and parses no untrusted input.
-    expired_at: 2027-01-08
+    expired_at: 2027-03-18
   - id: CVE-2026-25679
     paths: [usr/local/bin/gosu]
     statement: >-
       postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
       and exec postgres; it serves no network and parses no untrusted input.
-    expired_at: 2027-01-08
+    expired_at: 2027-03-18
   - id: CVE-2026-27145
     paths: [usr/local/bin/gosu]
     statement: >-
       postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
       and exec postgres; it serves no network and parses no untrusted input.
-    expired_at: 2027-01-08
+    expired_at: 2027-03-18
   - id: CVE-2026-32280
     paths: [usr/local/bin/gosu]
     statement: >-
       postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
       and exec postgres; it serves no network and parses no untrusted input.
-    expired_at: 2027-01-08
+    expired_at: 2027-03-18
   - id: CVE-2026-32281
     paths: [usr/local/bin/gosu]
     statement: >-
       postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
       and exec postgres; it serves no network and parses no untrusted input.
-    expired_at: 2027-01-08
+    expired_at: 2027-03-18
   - id: CVE-2026-32283
     paths: [usr/local/bin/gosu]
     statement: >-
       postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
       and exec postgres; it serves no network and parses no untrusted input.
-    expired_at: 2027-01-08
+    expired_at: 2027-03-18
   - id: CVE-2026-33811
     paths: [usr/local/bin/gosu]
     statement: >-
       postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
       and exec postgres; it serves no network and parses no untrusted input.
-    expired_at: 2027-01-08
+    expired_at: 2027-03-18
   - id: CVE-2026-33814
     paths: [usr/local/bin/gosu]
     statement: >-
       postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
       and exec postgres; it serves no network and parses no untrusted input.
-    expired_at: 2027-01-08
+    expired_at: 2027-03-18
   - id: CVE-2026-33818
     paths: [usr/local/bin/gosu]
     statement: >-
       postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
       and exec postgres; it serves no network and parses no untrusted input.
-    expired_at: 2027-01-08
+    expired_at: 2027-03-18
   - id: CVE-2026-39820
     paths: [usr/local/bin/gosu]
     statement: >-
       postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
       and exec postgres; it serves no network and parses no untrusted input.
-    expired_at: 2027-01-08
+    expired_at: 2027-03-18
   - id: CVE-2026-39821
     paths: [usr/local/bin/gosu]
     statement: >-
       postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
       and exec postgres; it serves no network and parses no untrusted input.
-    expired_at: 2027-01-08
+    expired_at: 2027-03-18
   - id: CVE-2026-39822
     paths: [usr/local/bin/gosu]
     statement: >-
       postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
       and exec postgres; it serves no network and parses no untrusted input.
-    expired_at: 2027-01-08
+    expired_at: 2027-03-18
   - id: CVE-2026-39836
     paths: [usr/local/bin/gosu]
     statement: >-
       postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
       and exec postgres; it serves no network and parses no untrusted input.
-    expired_at: 2027-01-08
+    expired_at: 2027-03-18
   - id: CVE-2026-42499
     paths: [usr/local/bin/gosu]
     statement: >-
       postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
       and exec postgres; it serves no network and parses no untrusted input.
-    expired_at: 2027-01-08
+    expired_at: 2027-03-18
   - id: CVE-2026-42504
     paths: [usr/local/bin/gosu]
     statement: >-
       postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
       and exec postgres; it serves no network and parses no untrusted input.
-    expired_at: 2027-01-08
+    expired_at: 2027-03-18
   - id: CVE-2026-56853
     paths: [usr/local/bin/gosu]
     statement: >-
       postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
       and exec postgres; it serves no network and parses no untrusted input.
-    expired_at: 2027-01-08
+    expired_at: 2027-03-18
   - id: CVE-2026-56858
     paths: [usr/local/bin/gosu]
     statement: >-
       postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
       and exec postgres; it serves no network and parses no untrusted input.
-    expired_at: 2027-01-08
+    expired_at: 2027-03-18
   - id: CVE-2026-56859
     paths: [usr/local/bin/gosu]
     statement: >-
       postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
       and exec postgres; it serves no network and parses no untrusted input.
-    expired_at: 2027-01-08
+    expired_at: 2027-03-18
   - id: CVE-2026-56860
     paths: [usr/local/bin/gosu]
     statement: >-
       postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
       and exec postgres; it serves no network and parses no untrusted input.
-    expired_at: 2027-01-08
+    expired_at: 2027-03-18
   - id: CVE-2026-56862
     paths: [usr/local/bin/gosu]
     statement: >-
       postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
       and exec postgres; it serves no network and parses no untrusted input.
-    expired_at: 2027-01-08
+    expired_at: 2027-03-18
   - id: CVE-2026-78667
     paths: [usr/local/bin/gosu]
     statement: >-
       postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
       and exec postgres; it serves no network and parses no untrusted input.
-    expired_at: 2027-01-08
+    expired_at: 2027-03-18
   - id: CVE-2026-78669
     paths: [usr/local/bin/gosu]
     statement: >-
       postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
       and exec postgres; it serves no network and parses no untrusted input.
-    expired_at: 2027-01-08
+    expired_at: 2027-03-18
   - id: CVE-2026-97031
     paths: [usr/local/bin/gosu]
     statement: >-
       postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
       and exec postgres; it serves no network and parses no untrusted input.
-    expired_at: 2027-01-08
+    expired_at: 2027-03-18
   - id: CVE-2026-97044
     paths: [usr/local/bin/gosu]
     statement: >-
       postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
       and exec postgres; it serves no network and parses no untrusted input.
-    expired_at: 2027-01-08
+    expired_at: 2027-03-18
   - id: CVE-2026-97047
     paths: [usr/local/bin/gosu]
     statement: >-
       postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
       and exec postgres; it serves no network and parses no untrusted input.
-    expired_at: 2027-01-08
+    expired_at: 2027-03-18
   - id: CVE-2026-97048
     paths: [usr/local/bin/gosu]
     statement: >-
       postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
       and exec postgres; it serves no network and parses no untrusted input.
-    expired_at: 2027-01-08
+    expired_at: 2027-03-18
   - id: CVE-2026-97049
     paths: [usr/local/bin/gosu]
     statement: >-
       postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
       and exec postgres; it serves no network and parses no untrusted input.
-    expired_at: 2027-01-08
+    expired_at: 2027-03-18
   - id: CVE-2026-97053
     paths: [usr/local/bin/gosu]
     statement: >-
       postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
       and exec postgres; it serves no network and parses no untrusted input.
-    expired_at: 2027-01-08
+    expired_at: 2027-03-18
   # seaweedfs 4.58 (newest release as of 2026-12-17): Alpine 3.25 and Go 1.27.5
   # cleared every 4.53 finding; only x/net 0.63.0 in weed remains (fixed 0.64.0).
   - id: CVE-2026-97044
@@ -209,13 +212,23 @@ vulnerabilities:
       weed's backends are its own master/volume servers inside the pod, but not
       shown unreachable, so accepted risk until upstream ships x/net >= 0.64.0.
     expired_at: 2027-01-16
+  - id: CVE-2026-124747
+    purls:
+      - pkg:apk/alpine/busybox@1.38.0-r9
+      - pkg:apk/alpine/busybox-binsh@1.38.0-r9
+      - pkg:apk/alpine/ssl_client@1.38.0-r9
+    statement: >-
+      seaweedfs 4.58: busybox wget heap overflow on FTP resume. Nothing in the
+      pod runs wget: the chart starts only `weed server -s3`, and its readiness
+      probe is an httpGet made by the kubelet, not a command in the container.
+    expired_at: 2027-03-18
   # postgres 18.7 (rebuild pgdg13+5, Debian 13.8): fixes the image has not been rebuilt with yet.
   - id: CVE-2026-111943
     paths: [usr/local/bin/gosu]
     statement: >-
       postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
       and exec postgres; it serves no network and parses no untrusted input.
-    expired_at: 2027-01-08
+    expired_at: 2027-03-18
   - id: CVE-2026-150246
     purls:
       - pkg:deb/debian/login.defs@4.17.4-2

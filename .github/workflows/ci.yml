@@ -241,15 +241,24 @@ jobs:
         # The mirror is the same bytes, so scanning the upstream digest scans it.
         # Exceptions are per finding, scoped to one file and dated: an expired
         # one turns this red again (see the ignore file's header).
+        # Every image is scanned before the step fails, so one image's findings
+        # can't hide another's (that hid postgres behind seaweedfs twice).
         run: |
-          grep -vE '^\s*(#|$)' deploy/third-party-images.txt | while read -r path tag digest; do
+          failed=()
+          while read -r path tag digest; do
             echo "::group::trivy $path:$tag"
-            docker run --rm -v "$PWD/deploy/third-party-images.trivyignore.yaml:/ignore.yaml:ro" \
+            if ! docker run --rm -v "$PWD/deploy/third-party-images.trivyignore.yaml:/ignore.yaml:ro" \
               aquasec/trivy:0.75.0 image --quiet --exit-code 1 \
               --severity HIGH,CRITICAL --ignore-unfixed --ignorefile /ignore.yaml \
-              "docker.io/$path@$digest"
+              "docker.io/$path@$digest"; then
+              failed+=("$path:$tag")
+            fi
             echo "::endgroup::"
-          done
+          done < <(grep -vE '^\s*(#|$)' deploy/third-party-images.txt)
+          if [ ${#failed[@]} -gt 0 ]; then
+            echo "::error::Image policy failed for: ${failed[*]}"
+            exit 1
+          fi
       - name: Mirror
         run: DEST=ghcr.io/${{ github.repository_owner }} bash scripts/mirror-images.sh | tee mirrored.txt
       - name: Sign and attest SBOMs
