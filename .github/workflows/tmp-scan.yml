@@ -1,4 +1,4 @@
-# TEMPORARY — removed before the PR. Lists every unsuppressed finding on every pin.
+# TEMPORARY — removed before the PR. ci.yml's new image-scan step, copied verbatim.
 name: tmp-scan
 on:
   push:
@@ -11,13 +11,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - name: Findings per image (run 1)
+      - name: Scan upstream images (copy of ci.yml)
+        shell: bash
         run: |
+          failed=()
           while read -r path tag digest; do
-            docker run --rm -v "$PWD/deploy/third-party-images.trivyignore.yaml:/ignore.yaml:ro" \
-              aquasec/trivy:0.75.0 image --quiet --format json \
+            echo "::group::trivy $path:$tag"
+            if ! docker run --rm -v "$PWD/deploy/third-party-images.trivyignore.yaml:/ignore.yaml:ro" \
+              aquasec/trivy:0.75.0 image --quiet --exit-code 1 \
               --severity HIGH,CRITICAL --ignore-unfixed --ignorefile /ignore.yaml \
-              "docker.io/$path@$digest" > r.json
-            jq -r --arg img "$path:$tag" '.Results[] | .Target as $t | (.Vulnerabilities // [])[] | "FINDING \($img) | \($t|split(" ")[0]) | \(.PkgName) \(.InstalledVersion) -> \(.FixedVersion) | \(.VulnerabilityID) | \(.Title)"' r.json
-            echo "DONE $path:$tag $(jq '[.Results[].Vulnerabilities // [] | length] | add' r.json)"
+              "docker.io/$path@$digest"; then
+              failed+=("$path:$tag")
+            fi
+            echo "::endgroup::"
           done < <(grep -vE '^\s*(#|$)' deploy/third-party-images.txt)
+          if [ ${#failed[@]} -gt 0 ]; then
+            echo "::error::Image policy failed for: ${failed[*]}"
+            exit 1
+          fi
