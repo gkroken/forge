@@ -1,4 +1,4 @@
-# TEMPORARY — removed before the PR. ci.yml's new image-scan step, copied verbatim.
+# TEMPORARY (mutation test) — removed before the PR. ci.yml's new image-scan step, copied verbatim.
 name: tmp-scan
 on:
   push:
@@ -11,6 +11,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+      - name: Mutation - drop the busybox exception
+        run: |
+          python3 - <<'PY'
+          import re
+          p='deploy/third-party-images.trivyignore.yaml'
+          s=open(p).read()
+          s=re.sub(r"  - id: CVE-2026-124747\n(    .*\n|      .*\n)+", "", s)
+          open(p,'w').write(s)
+          PY
+          grep -c 'CVE-2026-124747' deploy/third-party-images.trivyignore.yaml || echo "MUTATION applied: 0 entries left"
       - name: Scan upstream images (copy of ci.yml)
         shell: bash
         run: |
