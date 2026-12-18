@@ -1,0 +1,23 @@
+# TEMPORARY — removed before the PR. Lists every unsuppressed finding on every pin.
+name: tmp-scan
+on:
+  push:
+    branches: [fix/exceptions-dec18]
+    paths: [.github/workflows/tmp-scan.yml]
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Findings per image (run 1)
+        run: |
+          while read -r path tag digest; do
+            docker run --rm -v "$PWD/deploy/third-party-images.trivyignore.yaml:/ignore.yaml:ro" \
+              aquasec/trivy:0.75.0 image --quiet --format json \
+              --severity HIGH,CRITICAL --ignore-unfixed --ignorefile /ignore.yaml \
+              "docker.io/$path@$digest" > r.json
+            jq -r --arg img "$path:$tag" '.Results[] | .Target as $t | (.Vulnerabilities // [])[] | "FINDING \($img) | \($t|split(" ")[0]) | \(.PkgName) \(.InstalledVersion) -> \(.FixedVersion) | \(.VulnerabilityID) | \(.Title)"' r.json
+            echo "DONE $path:$tag $(jq '[.Results[].Vulnerabilities // [] | length] | add' r.json)"
+          done < <(grep -vE '^\s*(#|$)' deploy/third-party-images.txt)
