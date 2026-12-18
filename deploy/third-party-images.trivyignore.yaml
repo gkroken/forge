@@ -163,87 +163,70 @@ vulnerabilities:
       postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
       and exec postgres; it serves no network and parses no untrusted input.
     expired_at: 2027-01-08
-  # seaweedfs 4.53 (newest release as of 2026-12-05). Alpine packages have no
-  # file path, so these are scoped by purl to the exact package version.
-  - id: CVE-2026-140044
-    purls:
-      - pkg:apk/alpine/busybox@1.37.0-r31
-      - pkg:apk/alpine/busybox-binsh@1.37.0-r31
-      - pkg:apk/alpine/ssl_client@1.37.0-r31
+  - id: CVE-2026-97044
+    paths: [usr/local/bin/gosu]
     statement: >-
-      seaweedfs image: the flaw is in busybox's httpd applet, which nothing
-      starts — the chart runs only `weed server -s3` and exposes only 8333.
-    expired_at: 2027-03-05
-  - id: CVE-2026-107494
-    purls:
-      - pkg:apk/alpine/libcrypto3@3.5.9-r0
-      - pkg:apk/alpine/libssl3@3.5.9-r0
+      postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
+      and exec postgres; it serves no network and parses no untrusted input.
+    expired_at: 2027-01-08
+  - id: CVE-2026-97047
+    paths: [usr/local/bin/gosu]
     statement: >-
-      seaweedfs image: OpenSSL QUIC flaw. weed is a pure-Go binary (crypto/tls,
-      no libssl) and nothing in the pod opens a QUIC listener.
-    expired_at: 2027-03-05
-  - id: CVE-2026-124709
-    purls:
-      - pkg:apk/alpine/libcrypto3@3.5.9-r0
-      - pkg:apk/alpine/libssl3@3.5.9-r0
+      postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
+      and exec postgres; it serves no network and parses no untrusted input.
+    expired_at: 2027-01-08
+  - id: CVE-2026-97048
+    paths: [usr/local/bin/gosu]
     statement: >-
-      seaweedfs image: OpenSSL QUIC flaw. weed is a pure-Go binary (crypto/tls,
-      no libssl) and nothing in the pod opens a QUIC listener.
-    expired_at: 2027-03-05
-  - id: CVE-2026-78661
+      postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
+      and exec postgres; it serves no network and parses no untrusted input.
+    expired_at: 2027-01-08
+  - id: CVE-2026-97049
+    paths: [usr/local/bin/gosu]
+    statement: >-
+      postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
+      and exec postgres; it serves no network and parses no untrusted input.
+    expired_at: 2027-01-08
+  - id: CVE-2026-97053
+    paths: [usr/local/bin/gosu]
+    statement: >-
+      postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
+      and exec postgres; it serves no network and parses no untrusted input.
+    expired_at: 2027-01-08
+  # seaweedfs 4.58 (newest release as of 2026-12-17): Alpine 3.25 and Go 1.27.5
+  # cleared every 4.53 finding; only x/net 0.63.0 in weed remains (fixed 0.64.0).
+  - id: CVE-2026-97044
     paths: [usr/bin/weed]
     statement: >-
-      seaweedfs 4.53: x/net/html 0.61.0. Not shown unreachable from the S3
-      gateway, so accepted risk until upstream ships x/net >= 0.62.0;
-      mitigated by the S3 Service being cluster-internal (ClusterIP only).
-    expired_at: 2027-01-04
-  # postgres 18.7 (Debian 13.8); Debian has fixes the image has not been rebuilt with yet.
+      seaweedfs 4.58: x/net 0.63.0 IDNA hostname conversion without a size limit
+      (CPU). Not shown unreachable from the S3 gateway, so accepted risk until
+      upstream ships x/net >= 0.64.0; the S3 Service is cluster-internal (ClusterIP).
+    expired_at: 2027-01-16
+  - id: CVE-2026-97047
+    paths: [usr/bin/weed]
+    statement: >-
+      seaweedfs 4.58: x/net 0.63.0, a malicious backend sending very many trailers.
+      weed's backends are its own master/volume servers inside the pod, but not
+      shown unreachable, so accepted risk until upstream ships x/net >= 0.64.0.
+    expired_at: 2027-01-16
+  # postgres 18.7 (rebuild pgdg13+5, Debian 13.8): fixes the image has not been rebuilt with yet.
   - id: CVE-2026-111943
     paths: [usr/local/bin/gosu]
     statement: >-
       postgres image: gosu (Go 1.24.6) runs once in the entrypoint to drop root
       and exec postgres; it serves no network and parses no untrusted input.
     expired_at: 2027-01-08
-  - id: CVE-2026-107494
+  - id: CVE-2026-150246
     purls:
-      - pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1
-      - pkg:deb/debian/openssl@3.5.9-1~deb13u1
-      - pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1
+      - pkg:deb/debian/login.defs@4.17.4-2
+      - pkg:deb/debian/passwd@4.17.4-2
     statement: >-
-      postgres image: OpenSSL QUIC flaw. Postgres speaks TLS over TCP only and
-      never uses OpenSSL's QUIC stack; forge-stack also runs it with ssl=off.
-    expired_at: 2027-03-06
-  - id: CVE-2026-124709
-    purls:
-      - pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1
-      - pkg:deb/debian/openssl@3.5.9-1~deb13u1
-      - pkg:deb/debian/openssl-provider-legacy@3.5.9-1~deb13u1
-    statement: >-
-      postgres image: OpenSSL QUIC flaw. Postgres speaks TLS over TCP only and
-      never uses OpenSSL's QUIC stack; forge-stack also runs it with ssl=off.
-    expired_at: 2027-03-06
-  - id: CVE-2026-124851
-    purls:
-      - pkg:deb/debian/libzstd1@1.5.7+dfsg-1
-      - pkg:deb/debian/zstd@1.5.7+dfsg-1
-    statement: >-
-      postgres image: zstd uninitialized-buffer disclosure. Not shown unreachable
-      (postgres links libzstd for wal_compression and base backups), so accepted
-      risk until the image is rebuilt on 1.5.7+dfsg-1+deb13u1; the postgres
-      Service is cluster-internal (ClusterIP only).
-    expired_at: 2027-01-05
-  - id: CVE-2026-136270
-    purls:
-      - pkg:deb/debian/libc-bin@2.41-12+deb13u5
-      - pkg:deb/debian/libc-l10n@2.41-12+deb13u5
-      - pkg:deb/debian/libc6@2.41-12+deb13u5
-      - pkg:deb/debian/locales@2.41-12+deb13u5
-    statement: >-
-      postgres image: glibc OUTPUT_CHARSET local privilege escalation via setuid
-      programs (fixed in 2.41-12+deb13u6, image not yet rebuilt). Needs code
-      execution in the container, which a postgres superuser has, so accepted
-      risk rather than unreachable; mitigated by the Service being ClusterIP only.
-    expired_at: 2027-01-09
+      postgres image: shadow-utils --prefix argument handling (fixed in
+      1:4.17.5-0+deb13u1, image not yet rebuilt with it). The known exploit
+      path needs AccountsService, which the image does not have, but a postgres
+      superuser can run commands in the container, so accepted risk rather than
+      unreachable; the postgres Service is ClusterIP only.
+    expired_at: 2027-01-16
 secrets:
   - id: private-key
     paths: [/etc/ssl/private/ssl-cert-snakeoil.key]  # secrets: absolute path

@@ -1,0 +1,52 @@
+# Re-runs CI jobs that GitHub never gave a runner.
+#
+# Hosted macOS runners are capacity-constrained (both the arm64 pool behind
+# macos-latest and macos-15-intel): a job can sit queued for 15 minutes, get
+# "The job was not acquired by Runner of type hosted even after multiple
+# attempts", and be cancelled with no runner and no steps. Nothing in the code
+# failed, but the run goes red.
+#
+# This re-runs a failed run only when EVERY job that didn't succeed was
+# cancelled without a runner, so a real failure is never retried away. At most
+# two retries (run_attempt 1 and 2). A run cancelled by hand has conclusion
+# "cancelled", not "failure", so it is never re-run.
+name: rerun-unacquired
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+permissions:
+  actions: write
+jobs:
+  rerun:
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt < 3
+    runs-on: ubuntu-latest
+    steps:
+      - name: Re-run jobs that never got a runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs?per_page=100" > jobs.json
+          bad=$(jq '[.jobs[] | select(.conclusion != "success" and .conclusion != "skipped")]' jobs.json)
+          n=$(jq length <<<"$bad")
+          unacquired=$(jq '[.[] | select(.conclusion == "cancelled" and ((.runner_name // "") == ""))] | length' <<<"$bad")
+          echo "run $RUN_ID attempt $ATTEMPT: $n job(s) not ok, $unacquired never got a runner"
+          jq -r '.[] | "  \(.conclusion) \(.name) runner=\(.runner_name // "")"' <<<"$bad"
+          if [ "$n" -gt 0 ] && [ "$n" -eq "$unacquired" ]; then
+            echo "Only runner-capacity cancellations: re-running them."
+            gh run rerun "$RUN_ID" --failed -R "$REPO"
+            # Confirm a new attempt started; if "failed" did not cover the
+            # cancelled jobs, re-run the whole run (same commit, so safe).
+            sleep 20
+            now=$(gh api "repos/$REPO/actions/runs/$RUN_ID" -q .run_attempt)
+            if [ "$now" -le "$ATTEMPT" ]; then
+              echo "No new attempt after --failed (attempt $now); re-running all jobs."
+              gh run rerun "$RUN_ID" -R "$REPO"
+            fi
+          else
+            echo "A real failure is present (or nothing to do): leaving the run as it is."
+          fi
