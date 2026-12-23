@@ -127,7 +127,9 @@ func validateLinuxBinary(tgz []byte, pkg, ver string, p cranplatform.Platform, s
 		if hdr.Size > maxLinuxBinaryELF {
 			return linuxBinary{}, rejectf("%q: ELF object larger than %d bytes", rel, int64(maxLinuxBinaryELF))
 		}
-		body, err := io.ReadAll(tr)
+		// tar already stops at hdr.Size, checked just above; the LimitReader
+		// keeps the read bounded on its own if that check ever moves.
+		body, err := io.ReadAll(io.LimitReader(tr, maxLinuxBinaryELF))
 		if err != nil {
 			return linuxBinary{}, rejectf("corrupt tarball: %v", err)
 		}
